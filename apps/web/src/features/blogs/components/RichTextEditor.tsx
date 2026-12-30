@@ -3,14 +3,20 @@ import { EditorContent, useEditor, useEditorState } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Image from '@tiptap/extension-image';
 import Youtube from '@tiptap/extension-youtube';
-import { safeHref } from '@artopus/shared';
+import { safeHref, youtubeVideo } from '@artopus/shared';
 import { MediaPicker } from '../../media/components/MediaPicker';
+// Saved HTML has no TipTap wrapper; recognize validated standalone players on reopen.
+const BlogYoutube = Youtube.extend({
+  parseHTML() {
+    return [{ tag: 'iframe', getAttrs: element => youtubeVideo(element.getAttribute('src') ?? '') ? null : false }];
+  },
+});
 export function RichTextEditor({ value, onChange, label }: { value: string; onChange: (value: string) => void; label: string }) {
   const [tool, setTool] = useState<'link' | 'video' | 'image'>();
   const [url, setUrl] = useState('');
   const [error, setError] = useState('');
   const editor = useEditor({
-    extensions: [StarterKit.configure({ link: { openOnClick: false, protocols: ['https', 'mailto', 'tel'] } }), Image, Youtube.configure({ nocookie: true })],
+    extensions: [StarterKit.configure({ link: { openOnClick: false, protocols: ['https', 'mailto', 'tel'] } }), Image, BlogYoutube.configure({ nocookie: true, HTMLAttributes: { title: 'YouTube video', loading: 'lazy' } })],
     content: value, immediatelyRender: false,
     editorProps: { attributes: { class: 'prose-art min-h-60 px-5 py-4 focus:outline-none', role: 'textbox', 'aria-label': label, 'aria-multiline': 'true' } },
     onUpdate: ({ editor }) => onChange(editor.getHTML()),
@@ -25,9 +31,11 @@ export function RichTextEditor({ value, onChange, label }: { value: string; onCh
       if (!href) { setError('Use a website path or HTTPS link.'); return; }
       editor?.chain().focus().extendMarkRange('link').setLink({ href }).run();
     } else {
-      try { const video = new URL(url); if (video.protocol !== 'https:' || !['www.youtube.com', 'youtube.com', 'youtu.be'].includes(video.hostname)) throw new Error(); }
-      catch { setError('Use an HTTPS YouTube video link.'); return; }
-      editor?.commands.setYoutubeVideo({ src: url });
+      const video = youtubeVideo(url.trim());
+      if (!video) { setError('Use an HTTPS YouTube video or Shorts link.'); return; }
+      if (!editor?.commands.setYoutubeVideo({ src: 'https://www.youtube.com/watch?v=' + video.id })) {
+        setError('Unable to insert this video. Please try again.'); return;
+      }
     }
     setTool(undefined); setUrl('');
   }

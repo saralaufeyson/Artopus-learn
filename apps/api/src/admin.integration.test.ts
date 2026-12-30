@@ -212,6 +212,30 @@ describe('authenticated content management', () => {
     await write(client, 'delete', '/api/v1/admin/blogs/' + id);
     expect((await request(app).get('/api/v1/blogs/test-article')).status).toBe(404);
   });
+  it('preserves embedded YouTube videos through draft save, edit, preview and publication', async () => {
+    const { client } = await login();
+    const src = 'https://www.youtube-nocookie.com/embed/I-JhZjzQMLY';
+    const content = '<p>Watch our class moments.</p><div data-youtube-video=""><iframe src="' + src + '" width="640" height="480" allowfullscreen="true" onload="bad()"></iframe></div>';
+    const input = { ...blog, slug: 'youtube-article', content };
+    const created = await write(client, 'post', '/api/v1/admin/blogs', input);
+    expect(created.status).toBe(201);
+    const saved = created.body.data.content as string;
+    expect(saved).toContain('src="' + src + '"');
+    expect(saved).toContain('allowfullscreen');
+    expect(saved).toContain('loading="lazy"');
+    expect(saved).toContain('title="YouTube video"');
+    expect(saved).not.toMatch(/onload|data-youtube-video/);
+    expect((await request(app).get('/api/v1/blogs/youtube-article')).status).toBe(404);
+    const path = '/api/v1/admin/blogs/' + created.body.data.id;
+    expect((await client.get(path)).body.data.content).toBe(saved);
+    expect((await client.get(path + '/preview')).body.data.content).toBe(saved);
+    const updated = await write(client, 'put', path, { ...input, content: saved + '<p>More drawing ideas.</p>', status: 'published' });
+    expect(updated.status).toBe(200);
+    const published = await request(app).get('/api/v1/blogs/youtube-article');
+    expect(published.status).toBe(200);
+    expect(published.body.data.content).toBe(updated.body.data.content);
+    expect(published.body.data.content).toContain('src="' + src + '"');
+  });
   it('publishes scheduled articles when due and rejects past schedule input', async () => {
     const { client } = await login();
     expect((await write(client, 'post', '/api/v1/admin/blogs', { ...blog, slug: 'bad-schedule', status: 'scheduled', scheduledAt: new Date(0).toISOString() })).status).toBe(400);
