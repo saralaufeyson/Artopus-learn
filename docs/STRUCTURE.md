@@ -263,3 +263,5 @@ artopus-learn/
 ```
 
 Page-view additions also include web features/analytics/page-views.ts, components/navigation/PageViewCounter.tsx, components/admin/PageViewAnalytics.tsx and shared schemas/analytics.schema.ts with its contract tests.
+
+YouTube channel additions: API modules/youtube contains the public routes/controller, cached Atom-feed service and tests; web components/content/YouTubeChannelSection.tsx renders the homepage block; shared types/youtube.ts contains the verified channel identity and feed DTOs.

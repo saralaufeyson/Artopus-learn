@@ -1,3 +1,4 @@
+import { YouTubeChannelSection } from '../../components/content/YouTubeChannelSection';
 import { FeaturedVideo } from '../../components/content/FeaturedVideo';
 import { useQuery } from '@tanstack/react-query';
 import { Sparkles, PencilLine, Shapes, Palette, Heart } from 'lucide-react';
@@ -32,6 +33,7 @@ export function HomePage() {
     <section className="section-space border-t border-line"><SectionHeading eyebrow="Come create with us" title="Something to look forward to." href="/events" linkLabel="Explore events" /><div className={upcoming.data?.items.length === 1 ? 'feature-event-grid' : 'card-grid'}>{upcoming.data?.items.map((event, index) => <EventCard key={event.id} event={event} index={index} />)}</div>{upcoming.data?.items.length === 0 && <EmptyState title="Watch this space" description="Published upcoming workshops and events will appear here." />}</section>
     <section className="section-space border-t border-line"><SectionHeading eyebrow="Our creative journey" title="Small moments. Colourful memories." href="/events?status=completed" linkLabel="Explore past events" /><div className={past.data?.items.length === 1 ? 'feature-event-grid' : 'card-grid'}>{past.data?.items.map((event, index) => <EventCard key={event.id} event={event} index={index + 2} />)}</div>{past.data?.items.length === 0 && <EmptyState title="Our journey is taking shape" description="Past event highlights will appear here when published." />}<MediaGallery images={s.featuredContent.gallery} /></section>
     <section className="section-space border-t border-line"><SectionHeading eyebrow="From the creative journal" title="Ideas worth making time for." href="/blog" linkLabel="Read the journal" /><div className="card-grid">{blogs.data?.items.map((post, index) => <BlogCard key={post.id} post={post} index={index} />)}</div>{blogs.data?.items.length === 0 && <EmptyState title="Stories are on their way" description="Discover art ideas and creative experiences here soon." />}</section>
+    <YouTubeChannelSection />
     <section className="cta-panel mb-16"><p className="eyebrow">A little nudge to begin</p><h2 className="section-title">{s.finalCta?.heading}</h2><p className="mx-auto mt-4 max-w-xl leading-7 text-muted">{s.finalCta?.description}</p><div className="mt-7 flex justify-center"><ActionLink href={s.finalCta?.action?.href}>{s.finalCta?.action?.label}</ActionLink></div></section></div></>}
   </QueryState>;
 }

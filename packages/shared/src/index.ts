@@ -12,3 +12,4 @@ export * from './schemas/public-query.schema.js';
 export * from './utils/safe-href.js';
 export * from './utils/youtube-video.js';
 export * from './schemas/analytics.schema.js';
+export * from './types/youtube.js';

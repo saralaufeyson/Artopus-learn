@@ -37,6 +37,7 @@ On startup the API initializes missing site settings from brand defaults, preser
 - Blog search, categories, featured filtering and URL-backed pagination.
 - Article pages with sanitized rich text, image galleries, approved YouTube embeds, related articles and share/copy controls.
 - Configurable about/contact information, social channels, class inquiries and shop links.
+- YouTube channel section with a Subscribe button and the three newest uploads, refreshed automatically without an API key.
 - Persistent public page-view counter in the footer and top-page totals in the administrator dashboard.
 - Loading, empty, error, retry and unpublished-content states.
 - Published-data HTML generation, hydration, page-specific titles/descriptions, canonical URLs and basic Open Graph metadata.

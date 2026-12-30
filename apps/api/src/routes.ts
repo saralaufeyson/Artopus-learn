@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { youtubePublicRouter } from './modules/youtube/youtube.routes.js';
 import { analyticsRouter } from './modules/analytics/analytics.routes.js';
 import { settingsController } from './modules/settings/settings.controller.js';
 import { authRouter } from './modules/auth/auth.routes.js';
@@ -18,6 +19,7 @@ apiRouter.use('/events', eventsPublicRouter);
 apiRouter.use('/classes', classesPublicRouter);
 apiRouter.use('/settings', settingsPublicRouter);
 apiRouter.use('/analytics', analyticsRouter);
+apiRouter.use('/youtube', youtubePublicRouter);
 const adminRouter = Router();
 adminRouter.use((_request, response, next) => { response.set('Cache-Control', 'no-store'); next(); });
 adminRouter.use(requireAdmin);

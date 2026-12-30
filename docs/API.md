@@ -53,3 +53,5 @@ Public static HTML regeneration, sitemap delivery and production HTTP status han
 GET /analytics/page-views returns { data: { total } } and does not count the request. POST /analytics/page-views accepts only { path }, validates that it is a canonical public route with currently visible content, atomically increments that path's count, and returns the updated total. Both responses use no-store.
 
 The anonymous POST requires application/json and the exact configured Origin; it does not require or create an admin session or tracking cookie. Writes are limited to 120 per IP per minute. Malformed/admin/unknown route shapes return 400, unpublished or missing detail records return 404, an invalid/missing Origin returns 403, non-JSON returns 415 and excess writes return 429. It stores no visitor identifiers. Only the aggregate total is public; the per-page breakdown is included in the protected dashboard response.
+
+GET /youtube/videos returns the verified Artopus YouTube channel and its latest three public video summaries. It needs no session or API key. Feed failures return a safe channel-only or stale-data fallback, with public max-age=60 caching.
